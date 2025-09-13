@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLT 數位產品護照 (DPP) 服務</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Eco-Tech Neutrals (Stone, Slate, Teal, Amber) -->
+    <!-- Application Structure Plan: 本應用程式採用分區塊、單頁滾動的資訊架構，而非傳統的多頁網站。頂部設有導覽列，可平滑跳轉至「服務核心」、「運作流程」、「顧客體驗」及「核心價值」等關鍵區塊。此設計旨在引導使用者循序漸進地理解 DPP 服務，從概念到實作，再到最終價值。核心互動設計集中在「運作流程」的步驟詳解，以及「顧客體驗」中的 DPP 介面模擬器，讓使用者透過點擊操作，親身體驗服務的具體功能，取代被動閱讀，從而加深理解與記憶。 -->
+    <!-- Visualization & Content Choices: 1. 服務核心: 文字 -> 目標: 告知 -> 呈現: 圖示搭配簡潔文字 -> 互動: 無 -> 理由: 快速傳達 DPP 的三大資訊維度，易於理解。 2. 運作流程: 文字 -> 目標: 組織/解釋 -> 呈現: HTML/CSS 流程圖 -> 互動: 點擊步驟顯示詳細內容 -> 理由: 將複雜的三步驟流程拆解，讓使用者主動探索，降低認知負擔。 3. 顧客體驗: 文字 -> 目標: 展示/互動 -> 呈現: 模擬手機介面 -> 互動: 點擊篩選與排序按鈕，動態更新資料列表 (JS) -> 理由: 將抽象的描述具象化，讓潛在客戶直接看到並操作最終產品的功能，極具說服力。 4. 核心價值: 文字 -> 目標: 比較/總結 -> 呈現: Canvas 環圈圖 (Chart.js) -> 互動: 滑鼠懸停顯示詳細資訊 -> 理由: 將服務帶來的抽象價值（如信任、法規遵循）數據化與視覺化，一目了然。 -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8f7f2;
+            color: #334155;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 320px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #0d9488;
+            border-bottom-color: #0d9488;
+        }
+        .step-card {
+            transition: all 0.3s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .step-card.active {
+            border-color: #0d9488;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .filter-btn {
+            transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background-color: #0d9488;
+            color: white;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-700">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-teal-600">LLT DPP Service</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#section-what-is-dpp" class="nav-link text-slate-600 border-b-2 border-transparent pb-1">服務核心</a>
+                <a href="#section-how-it-works" class="nav-link text-slate-600 border-b-2 border-transparent pb-1">運作流程</a>
+                <a href="#section-customer-experience" class="nav-link text-slate-600 border-b-2 border-transparent pb-1">顧客體驗</a>
+                <a href="#section-why-llt" class="nav-link text-slate-600 border-b-2 border-transparent pb-1">核心價值</a>
+            </div>
+            <a href="#section-contact" class="hidden md:block bg-teal-600 text-white px-5 py-2 rounded-full hover:bg-teal-700 transition-colors">立即聯繫</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="section-hero" class="py-20 md:py-32 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-slate-800 leading-tight">引領您的品牌邁向永續未來</h1>
+                <p class="mt-6 text-lg md:text-xl text-slate-600 max-w-3xl mx-auto">
+                    因應歐盟「數位產品護照」新法規，我們提供完整、易用的解決方案，幫助您的企業輕鬆建立產品履歷，將永續承諾轉化為看得見的品牌價值。
+                </p>
+                <a href="#section-how-it-works" class="mt-10 inline-block bg-teal-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-teal-700 transition-transform hover:scale-105">探索解決方案</a>
+            </div>
+        </section>
+
+        <section id="section-what-is-dpp" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800">什麼是數位產品護照 (DPP)？</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">顧客只需掃描 QR 碼，就能開啟通往產品「身世」的大門，看見您為永續付出的努力。</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200">
+                        <div class="text-4xl text-teal-600 mb-4">🌍</div>
+                        <h3 class="text-xl font-bold mb-2">來源追溯</h3>
+                        <p class="text-slate-600">產品使用的原料來自哪個公司？主要成份為何？透明的供應鏈資訊，建立消費者信任。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200">
+                        <div class="text-4xl text-teal-600 mb-4">🏭</div>
+                        <h3 class="text-xl font-bold mb-2">製造過程</h3>
+                        <p class="text-slate-600">產品在哪間工廠製造？製造過程中消耗了多少能源？公開生產細節，展現企業的社會責任。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-md border border-stone-200">
+                        <div class="text-4xl text-teal-600 mb-4">♻️</div>
+                        <h3 class="text-xl font-bold mb-2">循環資訊</h3>
+                        <p class="text-slate-600">產品使用壽命結束後應如何回收？哪些零件可以再利用？提供清晰指引，推動循環經濟。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-how-it-works" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800">輕鬆三步驟，建立您的 DPP</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">我們將複雜的法規要求，轉化為流暢、直觀的操作流程。無需任何程式背景，即可快速上手。</p>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-start gap-8">
+                    <div class="w-full md:w-1/3 flex flex-col space-y-4">
+                        <div id="step-1" class="step-card active bg-stone-50 p-6 rounded-lg cursor-pointer border-l-4 border-teal-500">
+                            <h3 class="text-xl font-bold text-teal-700">第一步：收集與組織資訊</h3>
+                            <p class="text-sm text-slate-500 mt-1">使用我們強大的數位護照創建工具 DPP Organizer。</p>
+                        </div>
+                        <div id="step-2" class="step-card bg-stone-50 p-6 rounded-lg cursor-pointer border-l-4 border-transparent">
+                            <h3 class="text-xl font-bold">第二步：創建產品數位身份</h3>
+                            <p class="text-sm text-slate-500 mt-1">為您的產品建立雲端的及區塊鏈的數位身份證。</p>
+                        </div>
+                        <div id="step-3" class="step-card bg-stone-50 p-6 rounded-lg cursor-pointer border-l-4 border-transparent">
+                            <h3 class="text-xl font-bold">第三步：附加永續數據</h3>
+                            <p class="text-sm text-slate-500 mt-1">將產品履歷附加至區塊鏈權證，完成 DPP。</p>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/3 bg-white p-8 rounded-xl shadow-lg border border-stone-200 min-h-[300px]">
+                        <div id="step-content-1" class="step-content">
+                            <h4 class="text-2xl font-bold text-slate-800 mb-4">DPP Organizer 核心功能</h4>
+                            <ul class="space-y-3 text-slate-600">
+                                <li class="flex items-start"><span class="text-teal-500 mr-3 mt-1">✓</span><div><strong>RPA：</strong>RPA (機器人流程自動化) 自動化處理重複性、高規則性的辦公室工作任務，自動收集產品資訊。</div></li>
+                                <li class="flex items-start"><span class="text-teal-500 mr-3 mt-1">✓</span><div><strong>快速上手：</strong>內建多種產業上下游內容模板與預設屬性，無需從零開始。</div></li>
+                                <li class="flex items-start"><span class="text-teal-500 mr-3 mt-1">✓</span><div><strong>高度客製化：</strong>輕鬆建立符合您公司需求的專屬模板與永續屬性。</div></li>
+                                <li class="flex items-start"><span class="text-teal-500 mr-3 mt-1">✓</span><div><strong>集中管理：</strong>在單一平台上，系統性地管理所有產品的永續性資料。</div></li>
+                                <li class="flex items-start"><span class="text-teal-500 mr-3 mt-1">✓</span><div><strong>LLT Enterprise API：</strong>透過我們的 LLT Enterprise API，能將企業的 ERP 或 MES 與 DPP 功能深度整合。</div></li>
+                            </ul>
+                        </div>
+                        <div id="step-content-2" class="step-content hidden">
+                             <h4 class="text-2xl font-bold text-slate-800 mb-4">發布選擇，由您決定</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="border border-stone-200 rounded-lg p-4">
+                                    <h5 class="font-bold text-lg">區塊鏈 (Blockchain)</h5>
+                                    <p class="text-sm text-slate-600 mt-2">利用其不可竄改與高追溯性的特點，為您的數據提供最高的公信力。</p>
+                                </div>
+                                <div class="border border-stone-200 rounded-lg p-4">
+                                    <h5 class="font-bold text-lg">雲端 (Cloud)</h5>
+                                    <p class="text-sm text-slate-600 mt-2">享受彈性發布與隨時輕鬆編輯的便利性，適合快速迭代的產品資訊。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="step-content-3" class="step-content hidden">
+                            <h4 class="text-2xl font-bold text-slate-800 mb-4">形成一份動態的產品履歷</h4>
+                            <p class="text-slate-600">將您收集的詳細資料，以「DPP 數據事件」的形式，安全地附加到產品足跡上。每一次的更新（例如更換供應商、採用新的回收技術）都能被記錄下來，形成一份活的、持續更新的產品履歷，完整呈現您的永續足跡。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-customer-experience" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800">為顧客打造無縫的品牌體驗</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">這就是您的顧客掃描 QR 碼後所看見的。直觀的介面，自由探索產品的永續故事。</p>
+                </div>
+                <div class="bg-slate-800 max-w-sm mx-auto rounded-[40px] p-4 shadow-2xl border-4 border-slate-700">
+                    <div class="bg-white w-full h-[600px] rounded-[32px] p-4 overflow-y-auto">
+                        <div class="text-center mb-4">
+                            <img src="https://placehold.co/150x150/e2e8f0/334155?text=Product" alt="產品圖片" class="w-24 h-24 rounded-full mx-auto object-cover mb-2 border-4 border-stone-200">
+                            <h5 class="font-bold text-lg">永續再生環保運動鞋</h5>
+                            <p class="text-sm text-slate-500">LLT Brand</p>
+                        </div>
+                        <div class="border-t border-stone-200 pt-4">
+                            <h6 class="font-semibold mb-2">永續數據事件</h6>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button class="filter-btn active text-sm px-3 py-1 bg-stone-100 rounded-full" data-filter="all">全部</button>
+                                <button class="filter-btn text-sm px-3 py-1 bg-stone-100 rounded-full" data-filter="原料">原料</button>
+                                <button class="filter-btn text-sm px-3 py-1 bg-stone-100 rounded-full" data-filter="製造">製造</button>
+                                <button class="filter-btn text-sm px-3 py-1 bg-stone-100 rounded-full" data-filter="回收">回收</button>
+                                <button id="sort-btn" class="text-sm px-3 py-1 bg-stone-100 rounded-full">日期排序</button>
+                            </div>
+                            <div id="dpp-events-container" class="space-y-3 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-why-llt" class="py-20 bg-white">
+             <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800">我們的服務為您創造的核心價值</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">不只是符合法規，更是提升品牌競爭力的策略性投資。</p>
+                </div>
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-full md:w-1/2">
+                        <div class="chart-container">
+                            <canvas id="valueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 space-y-4">
+                         <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-teal-700">提升品牌信任</h4>
+                            <p class="text-slate-600">公開透明的資訊是贏得現代消費者信賴的基石，讓永續成為您最真實的品牌故事。</p>
+                        </div>
+                         <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-teal-700">確保法規遵循</h4>
+                            <p class="text-slate-600">輕鬆應對歐盟 DPP 要求，避免潛在罰款與貿易壁壘，確保市場准入。</p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-teal-700">驅動循環經濟</h4>
+                            <p class="text-slate-600">提供清晰的回收與再利用指引，不僅能實現資源永續，更能發掘新的商業模式。</p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-teal-700">客製化品牌體驗</h4>
+                            <p class="text-slate-600">透過我們的 LLT Enterprise API，企業能將 DPP 功能深度整合，打造獨一無二的品牌介面。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="section-contact" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800">準備好迎接永續新時代了嗎？</h2>
+                <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                    立即聯繫 LLT DPP Service，讓我們協助您將法規挑戰轉化為成長動能，建立一個更透明、更值得信賴的品牌。
+                </p>
+                <button class="mt-8 bg-amber-500 text-slate-800 px-8 py-4 rounded-full text-lg font-semibold hover:bg-amber-600 transition-transform hover:scale-105">預約專人諮詢</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center text-slate-400">
+            <p>&copy; 2025 LLT DPP Service. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const stepCards = document.querySelectorAll('.step-card');
+            const stepContents = document.querySelectorAll('.step-content');
+
+            stepCards.forEach((card, index) => {
+                card.addEventListener('click', () => {
+                    stepCards.forEach(c => {
+                        c.classList.remove('active');
+                        c.classList.remove('border-teal-500');
+                        c.classList.add('border-transparent');
+                        c.querySelector('h3').classList.remove('text-teal-700');
+                    });
+                    
+                    card.classList.add('active');
+                    card.classList.remove('border-transparent');
+                    card.classList.add('border-teal-500');
+                    card.querySelector('h3').classList.add('text-teal-700');
+
+                    stepContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    document.getElementById(`step-content-${index + 1}`).classList.remove('hidden');
+                });
+            });
+            
+            const dppEvents = [
+                { id: 1, category: '原料', date: '2025-08-15', content: '採用來自葡萄牙的 100% GOTS 認證有機棉。' },
+                { id: 2, category: '製造', date: '2025-07-20', content: '於越南平陽省的綠色工廠進行縫製，該工廠 50% 電力來自太陽能。' },
+                { id: 3, category: '原料', date: '2025-06-05', content: '鞋底使用 30% 回收橡膠製成，減少原生資源消耗。' },
+                { id: 4, category: '回收', date: '2025-09-01', content: '本產品可透過我們的回收計畫進行回收，請送至指定門市。' },
+                { id: 5, category: '製造', date: '2025-07-25', content: '染色過程採用節水技術，相較傳統染色減少 75% 用水量。' },
+            ];
+            
+            const eventsContainer = document.getElementById('dpp-events-container');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const sortBtn = document.getElementById('sort-btn');
+            let currentFilter = 'all';
+            let sortAscending = true;
+
+            function renderEvents(eventsToRender) {
+                eventsContainer.innerHTML = '';
+                if(eventsToRender.length === 0) {
+                    eventsContainer.innerHTML = `<p class="text-slate-500">沒有符合條件的事件。</p>`;
+                    return;
+                }
+                eventsToRender.forEach(event => {
+                    const eventEl = document.createElement('div');
+                    eventEl.className = 'bg-stone-50 p-3 rounded-lg border border-stone-200';
+                    eventEl.innerHTML = `
+                        <p class="font-semibold text-slate-800">${event.content}</p>
+                        <div class="text-xs text-slate-400 mt-1 flex justify-between">
+                            <span>${event.category}</span>
+                            <span>${event.date}</span>
+                        </div>
+                    `;
+                    eventsContainer.appendChild(eventEl);
+                });
+            }
+
+            function filterAndSortEvents() {
+                let filtered = dppEvents;
+                if (currentFilter !== 'all') {
+                    filtered = dppEvents.filter(e => e.category === currentFilter);
+                }
+                
+                filtered.sort((a, b) => {
+                    const dateA = new Date(a.date);
+                    const dateB = new Date(b.date);
+                    return sortAscending ? dateA - dateB : dateB - dateA;
+                });
+
+                renderEvents(filtered);
+            }
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    filterAndSortEvents();
+                });
+            });
+            
+            sortBtn.addEventListener('click', () => {
+                sortAscending = !sortAscending;
+                sortBtn.textContent = sortAscending ? '日期排序 ↑' : '日期排序 ↓';
+                filterAndSortEvents();
+            });
+
+            filterAndSortEvents();
+
+            const ctx = document.getElementById('valueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['品牌信任', '法規遵循', '循環經濟', '客製化體驗'],
+                    datasets: [{
+                        label: '核心價值',
+                        data: [35, 30, 20, 15],
+                        backgroundColor: [
+                            '#14b8a6', 
+                            '#0d9488',
+                            '#0f766e',
+                            '#047857',
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 4,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#334155',
+                                font: {
+                                     family: "'Noto Sans TC', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                             bodyFont: {
+                                 family: "'Noto Sans TC', sans-serif"
+                             },
+                             titleFont: {
+                                 family: "'Noto Sans TC', sans-serif"
+                             }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+            
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
